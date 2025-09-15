@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WiFi Card Generator Pro</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --secondary: #3a0ca3;
+      --accent: #f72585;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --success: #4cc9f0;
+      --border-radius: 12px;
+      --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      --transition: all 0.3s ease;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      padding: 20px;
+    }
+    
+    .container {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    
+    header h1 {
+      color: var(--primary);
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+    
+    header p {
+      color: var(--dark);
+      opacity: 0.8;
+    }
+    
+    .card {
+      display: flex;
+      background: white;
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      box-shadow: var(--box-shadow);
+    }
+    
+    .preview-section {
+      flex: 1;
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(to bottom right, #4361ee, #3a0ca3);
+      color: white;
+      position: relative;
+    }
+    
+    .preview-section::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" opacity="0.05"><text x="50%" y="50%" font-size="12" text-anchor="middle" dominant-baseline="middle" fill="white">WiFi</text></svg>');
+      pointer-events: none;
+    }
+    
+    .qr-container {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+    }
+    
+    .qr-container img {
+      display: block;
+      width: 200px;
+      height: 200px;
+    }
+    
+    .wifi-info {
+      text-align: center;
+      margin-top: 15px;
+    }
+    
+    .wifi-info h3 {
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    
+    .wifi-info p {
+      opacity: 0.9;
+      font-size: 0.9rem;
+    }
+    
+    .form-section {
+      flex: 1;
+      padding: 30px;
+    }
+    
+    .form-title {
+      color: var(--primary);
+      margin-bottom: 25px;
+      font-size: 1.8rem;
+      position: relative;
+      padding-bottom: 10px;
+    }
+    
+    .form-title::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 50px;
+      height: 3px;
+      background: var(--accent);
+      border-radius: 3px;
+    }
+    
+    .input-group {
+      margin-bottom: 20px;
+    }
+    
+    .input-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: var(--dark);
+    }
+    
+    .input-field {
+      position: relative;
+    }
+    
+    .input-field i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--primary);
+    }
+    
+    .input-field input {
+      width: 100%;
+      padding: 15px 15px 15px 45px;
+      border: 2px solid #e9ecef;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+    
+    .input-field input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+    }
+    
+    .password-toggle {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+
+
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #6c757d;
+    }
+    
+    .actions {
+      display: flex;
+      gap: 15px;
+      margin-top: 30px;
+    }
+    
+    .btn {
+      padding: 15px 25px;
+      border: none;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      flex: 2;
+    }
+    
+    .btn-primary:hover {
+      background: var(--secondary);
+      transform: translateY(-2px);
+    }
+    
+    .btn-secondary {
+      background: #e9ecef;
+      color: var(--dark);
+      flex: 1;
+    }
+    
+    .btn-secondary:hover {
+      background: #dee2e6;
+    }
+    
+    .instructions {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 25px;
+      box-shadow: var(--box-shadow);
+    }
+    
+    .instructions h3 {
+      color: var(--primary);
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .instructions ol {
+      padding-left: 20px;
+      line-height: 1.6;
+    }
+    
+    .instructions li {
+      margin-bottom: 10px;
+      color: var(--dark);
+    }
+    
+    .customization {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    
+    .color-picker {
+      display: flex;
+      gap: 10px;
+    }
+    
+    .color-option {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 2px solid transparent;
+    }
+    
+    .color-option.active {
+      transform: scale(1.2);
+      border-color: white;
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+    
+    @media (max-width: 768px) {
+      .card {
+        flex-direction: column;
+      }
+      
+      .preview-section, .form-section {
+        padding: 20px;
+      }
+    }
+    
+    @media print {
+      body, html {
+        height: auto;
+        background: none;
+      }
+      
+      .container {
+        max-width: 100%;
+        box-shadow: none;
+      }
+      
+      .form-section, .instructions, .actions, header {
+        display: none !important;
+      }
+      
+      .card {
+        box-shadow: none;
+        flex-direction: row;
+      }
+      
+      .preview-section {
+        width: 100%;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+    }
+    
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 15px 25px;
+      background: var(--success);
+      color: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: var(--transition);
+      z-index: 1000;
+    }
+    
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>WiFi Card Generator</h1>
+      <p>Create beautiful printable WiFi login cards with QR codes</p>
+    </header>
+    
+    <div class="card">
+      <div class="preview-section" id="previewSection">
+        <div class="qr-container">
+          <img id="qrCode" src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=WIFI:T:WPA;S:YourNetwork;P:YourPassword;;" alt="WiFi QR Code">
+        </div>
+        <div class="wifi-info">
+          <h3 id="previewSSID">YourNetwork</h3>
+          <p id="previewPassword">Password: YourPassword</p>
+        </div>
+        
+        <div class="customization">
+          <div class="color-picker">
+            <div class="color-option active" style="background-color: #4361ee;" data-color="#4361ee"></div>
+            <div class="color-option" style="background-color: #3a0ca3;" data-color="#3a0ca3"></div>
+            <div class="color-option" style="background-color: #7209b7;" data-color="#7209b7"></div>
+
+
+            <div class="color-option" style="background-color: #f72585;" data-color="#f72585"></div>
+            <div class="color-option" style="background-color: #4cc9f0;" data-color="#4cc9f0"></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-section">
+        <h2 class="form-title">Configure Your WiFi Card</h2>
+        
+        <div class="input-group">
+          <label for="ssid">Network Name (SSID)</label>
+          <div class="input-field">
+            <i class="fas fa-wifi"></i>
+            <input type="text" id="ssid" placeholder="Enter your WiFi network name">
+          </div>
+        </div>
+        
+        <div class="input-group">
+          <label for="password">Password</label>
+          <div class="input-field">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="password" placeholder="Enter your WiFi password">
+            <span class="password-toggle" id="passwordToggle">
+              <i class="far fa-eye"></i>
+            </span>
+          </div>
+        </div>
+        
+        <div class="input-group">
+          <label for="encryption">Encryption Type</label>
+          <div class="input-field">
+            <i class="fas fa-shield-alt"></i>
+            <select id="encryption" style="width: 100%; padding: 15px 15px 15px 45px; border: 2px solid #e9ecef; border-radius: 12px; font-size: 1rem; appearance: none; background: white;">
+              <option value="WPA">WPA/WPA2</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">No Encryption</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="actions">
+          <button class="btn btn-primary" id="generateBtn">
+            <i class="fas fa-qrcode"></i> Generate QR Code
+          </button>
+          <button class="btn btn-secondary" id="printBtn">
+            <i class="fas fa-print"></i> Print
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="instructions">
+      <h3><i class="fas fa-info-circle"></i> How to use</h3>
+      <ol>
+        <li>Enter your WiFi network name and password</li>
+        <li>Click "Generate QR Code" to create your personalized WiFi QR code</li>
+        <li>Click "Print" to print the WiFi card</li>
+        <li>Guests can scan the QR code with their phone camera to connect automatically</li>
+      </ol>
+    </div>
+  </div>
+  
+  <div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage">QR code generated successfully!</span>
+  </div>
+
+
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Elements
+      const ssidInput = document.getElementById('ssid');
+      const passwordInput = document.getElementById('password');
+      const encryptionSelect = document.getElementById('encryption');
+      const generateBtn = document.getElementById('generateBtn');
+      const printBtn = document.getElementById('printBtn');
+      const passwordToggle = document.getElementById('passwordToggle');
+      const qrCode = document.getElementById('qrCode');
+      const previewSSID = document.getElementById('previewSSID');
+      const previewPassword = document.getElementById('previewPassword');
+      const previewSection = document.getElementById('previewSection');
+      const colorOptions = document.querySelectorAll('.color-option');
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toastMessage');
+      
+      // Generate QR code
+      function generateQRCode() {
+        const ssid = ssidInput.value || 'YourNetwork';
+        const password = passwordInput.value || 'YourPassword';
+        const encryption = encryptionSelect.value;
+        
+        const wifiString = `WIFI:T:${encryption};S:${ssid};P:${password};;`;
+        const encodedWifiString = encodeURIComponent(wifiString);
+        
+        qrCode.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodedWifiString}`;
+        previewSSID.textContent = ssid;
+        previewPassword.textContent = password ? `Password: ${password}` : 'No password required';
+        
+        // Show success message
+        showToast('QR code generated successfully!');
+      }
+      
+      // Toggle password visibility
+      passwordToggle.addEventListener('click', function() {
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+        
+        // Toggle eye icon
+        const eyeIcon = passwordToggle.querySelector('i');
+        eyeIcon.classList.toggle('fa-eye');
+        eyeIcon.classList.toggle('fa-eye-slash');
+      });
+      
+      // Print function
+      printBtn.addEventListener('click', function() {
+        window.print();
+      });
+      
+      // Generate on button click
+      generateBtn.addEventListener('click', generateQRCode);
+      
+      // Generate on Enter key press
+      ssidInput.addEventListener('keyup', function(e) {
+        if (e.key === 'Enter') generateQRCode();
+      });
+      
+      passwordInput.addEventListener('keyup', function(e) {
+        if (e.key === 'Enter') generateQRCode();
+      });
+      
+      // Color customization
+      colorOptions.forEach(option => {
+        option.addEventListener('click', function() {
+          // Remove active class from all options
+          colorOptions.forEach(opt => opt.classList.remove('active'));
+          
+          // Add active class to clicked option
+          this.classList.add('active');
+          
+          // Change background color
+          const color = this.getAttribute('data-color');
+          previewSection.style.background = `linear-gradient(to bottom right, ${color}, ${adjustColor(color, -40)})`;
+        });
+      });
+      
+      // Helper function to adjust color lightness
+      function adjustColor(hex, amount) {
+        let r = parseInt(hex.substring(1, 3), 16);
+        let g = parseInt(hex.substring(3, 5), 16);
+        let b = parseInt(hex.substring(5, 7), 16);
+        
+        r = Math.max(0, Math.min(255, r + amount));
+        g = Math.max(0, Math.min(255, g + amount));
+        b = Math.max(0, Math.min(255, b + amount));
+        
+        return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+      }
+      
+      // Show toast notification
+      function showToast(message) {
+        toastMessage.textContent = message;
+        toast.classList.add('show');
+        
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 3000);
+      }
+
+
+      // Initialize with a sample QR code
+      generateQRCode();
+    });
+  </script>
+</body>
+</html>
